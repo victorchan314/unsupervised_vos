@@ -7,7 +7,7 @@ from os.path import exists, join, basename
 from os import makedirs, remove
 from PIL import Image, ImageOps
 import random
-from torchvision.transforms import CenterCrop, ToTensor, Scale, RandomCrop, RandomHorizontalFlip, RandomSizedCrop, Normalize
+from torchvision.transforms import CenterCrop, ToTensor, Resize as Scale, RandomCrop, RandomHorizontalFlip, RandomResizedCrop as RandomSizedCrop, Normalize
 from torchvision.transforms import Compose as Compose_source
 from torchvision.transforms import functional as F
 import numpy as np

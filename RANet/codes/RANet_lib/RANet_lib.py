@@ -65,12 +65,12 @@ def msk2bbox(msk, k=1.5):
     return bbox
 
 def bbox_crop(img, bbox):
-    img = img[:, bbox[0]:bbox[2], bbox[1]: bbox[3]]
+    img = img[:, int(bbox[0]):int(bbox[2]), int(bbox[1]):int(bbox[3])]
     return img
 
 def bbox_uncrop(img, bbox, size, crop_size): # 4D input
     img = F.upsample_bilinear(img, size=crop_size[2::])
-    msk = F.pad(img, (bbox[1], 864 - bbox[3], bbox[0], 480 - bbox[2], ))
+    msk = F.pad(img, (int(bbox[1]), 864 - int(bbox[3]), int(bbox[0]), 480 - int(bbox[2])))
     return msk
 
 def test_SVOS_Video_batch(data_loader, model, save_root, threshold=0.5, single_object=False, pre_first_frame=False, add_name=''):
@@ -155,12 +155,11 @@ def test_SVOS_Video_batch(data_loader, model, save_root, threshold=0.5, single_o
                         ms = [int(864.0 / t + 0.5), int(480.0 / t + 0.5)]
                     else:
                         ms = [864, 480]
-                    ss = [float(ss[0].cpu().numpy()), float(ss[1].cpu().numpy())]
+                    ss = [ss[0].item(), ss[1].item()]
                     img = Image.fromarray((mask - 1).astype('float32')).convert('P').resize(ms)
                     img.putpalette(palette)
-                    #img.crop(((ms[0] - ss[0]) / 2, (ms[1] - ss[1]) / 2, (ms[0] - ss[0]) / 2 + ss[0],
-                    #    (ms[1] - ss[1]) / 2 + ss[1])).resize(ss).save(save_path + fname.split('.')[0] + add_name + '.png', palette=palette)
-                    img.crop((192, 0, 672, 480)).resize((224, 224)).save(save_path + fname.split('.')[0] + add_name + '.png', palette=palette)
+                    img.crop(((ms[0] - ss[0]) / 2, (ms[1] - ss[1]) / 2, (ms[0] - ss[0]) / 2 + ss[0],
+                        (ms[1] - ss[1]) / 2 + ss[1])).resize(ss).save(save_path + fname.split('.')[0] + add_name + '.png', palette=palette)
                     # print(save_path + fname.split('.')[0])
             del(Frames_batch)
             Frames_batch = init_Frame(batchsize)
