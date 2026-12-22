@@ -81,7 +81,7 @@ class DAVIS2017_loader(data.Dataset):
                 #         SetsTxts2 = f.readlines()
                 #     SetsTxts = SetsTxts + SetsTxts2
                 Dirs = [self.root + 'JPEGImages/480p/' + name.split("/")[7] for name in SetsTxts]
-                Dirs.sort()
+                Dirs = sorted(set(Dirs))
                 for dir in Dirs:
                     files = glob(dir + '/*.*')
                     files.sort()
@@ -169,6 +169,9 @@ class DAVIS2017_loader(data.Dataset):
                 label = Image.open(image_names_y[index][idx])
             except:
                 label = Image.open(image_names_y[index][0])
+            if label.mode != 'P':
+                label = Image.fromarray((np.asarray(label) > 0).astype(np.uint8))
+                label.putpalette([0, 0, 0, 128, 0, 0])
             objs_ids = list(set(np.asarray(label).reshape(-1)))
             if label.mode == 'P':
                 images = self.transform[1]([img] + self.P2msks(label, objs_ids), norm=[1, 0])  # img_t1.cnp
