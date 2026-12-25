@@ -32,14 +32,14 @@ class DAVIS(object):
         annotations_folder = 'Annotations' if task == 'semi-supervised' else 'Annotations_unsupervised'
         self.mask_path = os.path.join(self.root, annotations_folder, resolution)
         year = '2019' if task == 'unsupervised' and (subset == 'test-dev' or subset == 'test-challenge') else '2017'
-        self.imagesets_path = os.path.join(self.root, 'ImageSets', year)
+        self.imagesets_path = os.path.join(self.root, 'ImageSets', resolution)
 
         self._check_directories()
 
         if sequences == 'all':
             with open(os.path.join(self.imagesets_path, f'{self.subset}.txt'), 'r') as f:
                 tmp = f.readlines()
-            sequences_names = [x.strip() for x in tmp]
+            sequences_names = sorted({x.split()[0].split("/")[3] for x in tmp if x.strip()})
         else:
             sequences_names = sequences if isinstance(sequences, list) else [sequences]
         self.sequences = defaultdict(dict)
@@ -86,8 +86,7 @@ class DAVIS(object):
 
         # Separate void and object masks
         for i in range(masks.shape[0]):
-            masks_void[i, ...] = masks[i, ...] == 255
-            masks[i, masks[i, ...] == 255] = 0
+            masks[i, masks[i, ...] == 255] = 1
 
         if separate_objects_masks:
             num_objects = int(np.max(masks[0, ...]))
