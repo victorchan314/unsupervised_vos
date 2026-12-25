@@ -3,6 +3,11 @@
 
 *.pyc
 __pycache__
+*.pt
+*.pth
+
+CS 280 Presentation Videos
+CS 294-158 Presentation Videos
 
 DAVIS
 PASCAL
